@@ -1,0 +1,49 @@
+config {
+  type: "table",
+  name: "dim_instituicoes"
+}
+
+SELECT DISTINCT
+    cnpj,
+    nome,
+    tipo_papel
+FROM (
+    -- Seleciona Administradores
+    SELECT 
+        CNPJ_Administrador AS cnpj, 
+        Administrador AS nome, 
+        'administrador' AS tipo_papel
+    FROM ${ref(registro_fundo_cvm)}
+    WHERE CNPJ_Administrador IS NOT NULL
+
+    UNION ALL
+
+    -- Seleciona Gestores
+    SELECT 
+        CPF_CNPJ_Gestor AS cnpj, 
+        Gestor AS nome, 
+        'gestor' AS tipo_papel
+    FROM ${ref(registro_fundo_cvm)}
+    WHERE CPF_CNPJ_Gestor IS NOT NULL
+
+    UNION ALL
+
+    -- Seleciona Custodiantes
+    SELECT 
+        CNPJ_Custodiante AS cnpj, 
+        Custodiante AS nome, 
+        'custodiante' AS tipo_papel
+    FROM ${ref(registro_classe_cvm)}
+    WHERE CNPJ_Custodiante IS NOT NULL
+
+    UNION ALL
+
+    -- Seleciona Auditores
+    SELECT 
+        CNPJ_Auditor AS cnpj, 
+        Auditor AS nome, 
+        'auditor' AS tipo_papel
+    FROM $ref{(registro_classe_cvm)}
+    WHERE CNPJ_Auditor IS NOT NULL
+)
+ORDER BY nome, tipo_papel;
